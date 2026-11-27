@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="module" source-language="en-US" target-language="pl-PL" datatype="plaintext">
+    <body>
+      <trans-unit id="4d98675f12427ed3d9c1154d5c5f76c2">
+        <source>Search suggestions</source>
+        <target state="final">Podpowiedzi wyszukiwarki</target>
+      </trans-unit>
+      <trans-unit id="28dbaa730ad7840c1d83a4c90394db26">
+        <source>A search field with suggestions while typing: matching categories and products with photo, reference, price and quantity, popular phrases and recent searches.</source>
+        <target state="final">Pole wyszukiwania z podpowiedziami w trakcie pisania: pasujące kategorie i produkty ze zdjęciem, indeksem, ceną i ilością, popularne frazy i ostatnie wyszukiwania.</target>
+      </trans-unit>
+      <trans-unit id="f1b6b2907d624eb73bc921379b0414f2">
+        <source>Categories while typing</source>
+        <target state="final">Kategorie w trakcie pisania</target>
+      </trans-unit>
+      <trans-unit id="1cf124095a544c1503f322881f956017">
+        <source>Do not show</source>
+        <target state="final">Nie pokazuj</target>
+      </trans-unit>
+      <trans-unit id="ca173498b327fec3efc24212830b1fe1">
+        <source>E.g. "Check the spelling or enter the reference from your invoice, e.g. NB-4024." Leave empty to hide it.</source>
+        <target state="final">Np. „Sprawdź pisownię albo wpisz indeks z faktury, np. NB-4024.” Puste pole ukrywa podpowiedź.</target>
+      </trans-unit>
+      <trans-unit id="7d73b6cfdcf204bbdfaa1d6dbff5a985">
+        <source>E.g. "Name, reference or EAN, e.g. mozzarella, NB-4024".</source>
+        <target state="final">Np. „Nazwa, indeks albo EAN, np. mozzarella, NB-4024”.</target>
+      </trans-unit>
+      <trans-unit id="22d39a767993098fb989abde93f230ae">
+        <source>Enter the number of rows as a whole number from %min% to %max%.</source>
+        <target state="final">Wpisz liczbę wierszy jako liczbę całkowitą od %min% do %max%.</target>
+      </trans-unit>
+      <trans-unit id="3a650b29e8847b23844b42ac606f7db6">
+        <source>From %min% to %max%.</source>
+        <target state="final">Od %min% do %max%.</target>
+      </trans-unit>
+      <trans-unit id="36e0a39d6a5276cd2172f18aac4e826a">
+        <source>Hint under "No results"</source>
+        <target state="final">Podpowiedź pod „Brak wyników”</target>
+      </trans-unit>
+      <trans-unit id="99c5451c0c3e7f989746b74db38a3d44">
+        <source>Its value is shown after the reference, e.g. "carton 12 pcs".</source>
+        <target state="final">Jej wartość stoi po indeksie, np. „karton 12 szt.”.</target>
+      </trans-unit>
+      <trans-unit id="95e9b5632a73d7f658fad1cb6ad2eaeb">
+        <source>One phrase per line, at most %max%. Shown to visitors who are not logged in when they click the empty field, and under "No results".</source>
+        <target state="final">Jedna fraza w wierszu, najwyżej %max%. Widzą je niezalogowani po kliknięciu w puste pole oraz wszyscy pod „Brak wyników”.</target>
+      </trans-unit>
+      <trans-unit id="4374863c5ddad722b97ffff376fcec48">
+        <source>Packaging from the feature</source>
+        <target state="final">Opakowanie z cechy</target>
+      </trans-unit>
+      <trans-unit id="324a38bbd928330a82f7a0316ad3b077">
+        <source>Phrases a logged-in customer searched for on this device. 0 hides them.</source>
+        <target state="final">Frazy, których zalogowany klient szukał na tym urządzeniu. 0 je ukrywa.</target>
+      </trans-unit>
+      <trans-unit id="d77b28b1d6a1c1600853786cc799ee52">
+        <source>Popular phrases</source>
+        <target state="final">Popularne frazy</target>
+      </trans-unit>
+      <trans-unit id="cb0409e1a6ac1c43ec6de13ff9003bf6">
+        <source>Price unit from the feature</source>
+        <target state="final">Jednostka ceny z cechy</target>
+      </trans-unit>
+      <trans-unit id="49be758407f39a1636ecadc6d9dd6161">
+        <source>Products from recent orders</source>
+        <target state="final">Produkty z ostatnich zamówień</target>
+      </trans-unit>
+      <trans-unit id="48a9f618275af1274df67b713d181236">
+        <source>Products while typing</source>
+        <target state="final">Produkty w trakcie pisania</target>
+      </trans-unit>
+      <trans-unit id="8173dbf786c0d6bc93bdb6f54d6889d3">
+        <source>Recent searches</source>
+        <target state="final">Ostatnio szukane</target>
+      </trans-unit>
+      <trans-unit id="b8e02f7c08385e3b9ac08ceb26c7e6b5">
+        <source>Rows "phrase in: Category (number of products)". 0 hides the column.</source>
+        <target state="final">Wiersze „fraza w: Kategoria (liczba produktów)”. 0 ukrywa kolumnę.</target>
+      </trans-unit>
+      <trans-unit id="c9cc8cce247e49bae79f15173ce97354">
+        <source>Save</source>
+        <target state="final">Zapisz</target>
+      </trans-unit>
+      <trans-unit id="9b47369d72e17f6b7fe04d5bf2ad5986">
+        <source>Search field</source>
+        <target state="final">Pole wyszukiwania</target>
+      </trans-unit>
+      <trans-unit id="9a7e58ee13cb727cb7c4acc68f4cafe5">
+        <source>Settings saved.</source>
+        <target state="final">Ustawienia zapisane.</target>
+      </trans-unit>
+      <trans-unit id="0855e7ab373c5fc6cde169b4e34d40f5">
+        <source>Shown after the price, e.g. "/ kg". Without a value the unit from the product's price tab is used.</source>
+        <target state="final">Stoi po cenie, np. „/ kg”. Bez wartości używana jest jednostka z zakładki cen produktu.</target>
+      </trans-unit>
+      <trans-unit id="4b6afe00e8b34354f16f12717fa2df31">
+        <source>Shown to a logged-in customer in the empty field. 0 hides them.</source>
+        <target state="final">Widzi je zalogowany klient po kliknięciu w puste pole. 0 je ukrywa.</target>
+      </trans-unit>
+      <trans-unit id="41ecca7200a4431cf9b855a62e6ab666">
+        <source>Suggestions</source>
+        <target state="final">Podpowiedzi</target>
+      </trans-unit>
+      <trans-unit id="d500b2427578ebb0c906814e32147c6b">
+        <source>Text in the empty field</source>
+        <target state="final">Tekst w pustym polu</target>
+      </trans-unit>
+      <trans-unit id="e480b19ed7fb9ff299746b2dc3d180fb">
+        <source>The best matches; "Show all results" opens the search page with the rest.</source>
+        <target state="final">Najlepiej pasujące; „Pokaż wszystkie wyniki” otwiera stronę wyszukiwania z pozostałymi.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

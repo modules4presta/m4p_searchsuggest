@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="module" source-language="en-US" target-language="en-US" datatype="plaintext">
+    <body>
+      <trans-unit id="b2262064692c7201950fd28b9f021463">
+        <source>Name, reference or EAN</source>
+        <target state="final">Name, reference or EAN</target>
+      </trans-unit>
+      <trans-unit id="46e20cfcd7671dc052b15bc11bb5ffc7">
+        <source>Check the spelling or enter the reference from your invoice.</source>
+        <target state="final">Check the spelling or enter the reference from your invoice.</target>
+      </trans-unit>
+      <trans-unit id="ec211f7c20af43e742bf2570c3cb84f9">
+        <source>Add</source>
+        <target state="final">Add</target>
+      </trans-unit>
+      <trans-unit id="74c752577d54c3af974885ecf0fb7660">
+        <source>Add to cart: %name%</source>
+        <target state="final">Add to cart: %name%</target>
+      </trans-unit>
+      <trans-unit id="dc30bc0c7914db5918da4263fce93ad2">
+        <source>Clear</source>
+        <target state="final">Clear</target>
+      </trans-unit>
+      <trans-unit id="934123504678c3ff787e356a31e5b44a">
+        <source>Clear recent searches</source>
+        <target state="final">Clear recent searches</target>
+      </trans-unit>
+      <trans-unit id="bf494cddf5590005a5f883272aad7d93">
+        <source>Frequently searched</source>
+        <target state="final">Frequently searched</target>
+      </trans-unit>
+      <trans-unit id="db2ba68f316f7d0a280ee9182e967d72">
+        <source>From recent orders</source>
+        <target state="final">From recent orders</target>
+      </trans-unit>
+      <trans-unit id="b58c2e663cfe7cd390330ccb603a20d1">
+        <source>in:</source>
+        <target state="final">in:</target>
+      </trans-unit>
+      <trans-unit id="785d36ca1dc993e7cde511a0d50f6a50">
+        <source>In cart</source>
+        <target state="final">In cart</target>
+      </trans-unit>
+      <trans-unit id="1cfdf0e8d0c87a228c1f40d9bee7888b">
+        <source>Less</source>
+        <target state="final">Less</target>
+      </trans-unit>
+      <trans-unit id="d3da97e2d9aee5c8fbe03156ad051c99">
+        <source>More</source>
+        <target state="final">More</target>
+      </trans-unit>
+      <trans-unit id="3afef209dae9182c01bf91a591d0c6ae">
+        <source>No results for “%query%”.</source>
+        <target state="final">No results for “%query%”.</target>
+      </trans-unit>
+      <trans-unit id="ad1dc80acc06cb722feada5f3c0d26ee">
+        <source>Price after logging in</source>
+        <target state="final">Price after logging in</target>
+      </trans-unit>
+      <trans-unit id="068f80c7519d0528fb08e82137a72131">
+        <source>Products</source>
+        <target state="final">Products</target>
+      </trans-unit>
+      <trans-unit id="dda1fbaccd3e6b0e6b83859654799678">
+        <source>Quantity: %name%</source>
+        <target state="final">Quantity: %name%</target>
+      </trans-unit>
+      <trans-unit id="bb4de4b54fc92af780c10b9545bc5953">
+        <source>Recently searched</source>
+        <target state="final">Recently searched</target>
+      </trans-unit>
+      <trans-unit id="13348442cc6a27032d2b4aa28b75a5d3">
+        <source>Search</source>
+        <target state="final">Search</target>
+      </trans-unit>
+      <trans-unit id="70f08ad71ea1ce41419936f50aa492ac">
+        <source>Search in category</source>
+        <target state="final">Search in category</target>
+      </trans-unit>
+      <trans-unit id="437ac95a91364eb49587af5e146b1745">
+        <source>Search products</source>
+        <target state="final">Search products</target>
+      </trans-unit>
+      <trans-unit id="a4142802d75d73e78b2962769c356d96">
+        <source>Show all results (%count%)</source>
+        <target state="final">Show all results (%count%)</target>
+      </trans-unit>
+      <trans-unit id="41ecca7200a4431cf9b855a62e6ab666">
+        <source>Suggestions</source>
+        <target state="final">Suggestions</target>
+      </trans-unit>
+      <trans-unit id="dca079bb820515ef82db92c3b88c22b1">
+        <source>The product could not be added. Open its page to order it.</source>
+        <target state="final">The product could not be added. Open its page to order it.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

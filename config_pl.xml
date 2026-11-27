@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+	<name>m4p_searchsuggest</name>
+	<displayName><![CDATA[Podpowiedzi wyszukiwarki]]></displayName>
+	<version><![CDATA[1.0.0]]></version>
+	<description><![CDATA[Pole wyszukiwania z podpowiedziami w trakcie pisania: pasujące kategorie i produkty ze zdjęciem, indeksem, ceną i ilością, popularne frazy i ostatnie wyszukiwania.]]></description>
+	<author><![CDATA[Modules4Presta]]></author>
+	<tab><![CDATA[front_office_features]]></tab>
+	<is_configurable>1</is_configurable>
+	<need_instance>0</need_instance>
+</module>
