@@ -1,4 +1,5 @@
 <?php
+
 /**
  * m4p_searchsuggest
  *
@@ -6,6 +7,7 @@
  * @copyright 2026 Nice Code sp. z o.o. (Modules4Presta)
  * @license   https://opensource.org/licenses/MIT MIT License
  */
+
 declare(strict_types=1);
 
 if (!defined('_PS_VERSION_')) {
@@ -146,7 +148,7 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
         return new M4pSearchsuggestFinder(
             $this->context,
             (int) Configuration::get('M4P_SS_FEATURE_PACK'),
-            (int) Configuration::get('M4P_SS_FEATURE_UNIT')
+            (int) Configuration::get('M4P_SS_FEATURE_UNIT'),
         );
     }
 
