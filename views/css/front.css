@@ -21,6 +21,7 @@
   --m4p-ss-radius-lg: var(--r-lg, 10px);
   --m4p-ss-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --m4p-ss-shadow: 0 4px 8px -2px rgb(28 28 26 / 0.1), 0 24px 48px -16px rgb(28 28 26 / 0.32);
+  --m4p-ss-edge-shadow: rgba(var(--surface-dark-rgb, 28, 28, 26), 0.18);
   --m4p-ss-font: var(--font-body, 'Onest', system-ui, sans-serif);
   --m4p-ss-mono: var(--font-mono, ui-monospace, monospace);
   position: relative;
@@ -149,12 +150,12 @@
 .m4p-ss__list {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  left: var(--m4p-ss-shift, 0px);
   z-index: 60;
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   gap: 0 var(--spacing-3, 12px);
-  width: min(980px, calc(100vw - 64px));
+  width: min(980px, var(--m4p-ss-room, calc(100vw - 32px)));
   max-height: min(70vh, 640px);
   overflow: auto;
   overscroll-behavior: contain;
@@ -187,10 +188,21 @@
   border-left: 1px solid var(--m4p-ss-line-2);
 }
 
-.m4p-ss__list > .m4p-ss__all,
-.m4p-ss__list > .m4p-ss__none,
-.m4p-ss__list > .m4p-ss__g {
+.m4p-ss__body {
+  display: contents;
+}
+
+.m4p-ss__body > .m4p-ss__none,
+.m4p-ss__body > .m4p-ss__g {
   grid-column: 1 / -1;
+}
+
+/* From 720 px the link to all results continues the products column. */
+.m4p-ss__foot {
+  grid-column: 2;
+  min-width: 0;
+  padding-left: var(--spacing-3, 12px);
+  border-left: 1px solid var(--m4p-ss-line-2);
 }
 
 .m4p-ss__list ul {
@@ -569,11 +581,77 @@
     top: var(--m4p-ss-top, 160px);
     right: 0;
     left: 0;
-    display: block;
+    display: flex;
+    flex-direction: column;
     width: auto;
     max-height: calc(100vh - var(--m4p-ss-top, 160px));
-    max-height: calc(100dvh - var(--m4p-ss-top, 160px));
+    max-height: var(--m4p-ss-height, calc(100dvh - var(--m4p-ss-top, 160px)));
+    padding: 0;
+    overflow: hidden;
     border-radius: 0 0 var(--m4p-ss-radius-lg) var(--m4p-ss-radius-lg);
+  }
+
+  /* The rows scroll between the field and the link to all results, which always stays in view. */
+  .m4p-ss__body {
+    display: block;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--spacing-2, 8px);
+  }
+
+  /* The footer casts its shadow up onto the rows scrolling under it. */
+  .m4p-ss__foot {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    padding: var(--spacing-1, 4px) var(--spacing-2, 8px) var(--spacing-2, 8px);
+    border-left: 0;
+    background: var(--m4p-ss-white);
+    box-shadow: 0 -8px 12px -4px transparent;
+    transition: box-shadow 0.15s var(--m4p-ss-ease);
+  }
+
+  .m4p-ss .m4p-ss__foot .m4p-ss__all {
+    margin-top: 0;
+  }
+
+  .m4p-ss__list.is-shadow-bottom .m4p-ss__foot {
+    box-shadow: 0 -8px 12px -4px var(--m4p-ss-edge-shadow);
+  }
+
+  /* Boxes just outside the panel (clipped by it) cast the top shadow, and the bottom one without a footer. */
+  .m4p-ss__list::before,
+  .m4p-ss__list::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    height: var(--spacing-5, 20px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s var(--m4p-ss-ease);
+  }
+
+  .m4p-ss__list::before {
+    bottom: 100%;
+    box-shadow: 0 8px 12px -4px var(--m4p-ss-edge-shadow);
+  }
+
+  .m4p-ss__list::after {
+    top: 100%;
+    box-shadow: 0 -8px 12px -4px var(--m4p-ss-edge-shadow);
+  }
+
+  .m4p-ss__list:has(> .m4p-ss__foot)::after {
+    display: none;
+  }
+
+  .m4p-ss__list.is-shadow-top::before,
+  .m4p-ss__list.is-shadow-bottom::after {
+    opacity: 1;
   }
 
   .m4p-ss__col + .m4p-ss__col {
@@ -604,5 +682,13 @@
   .m4p-ss__i {
     width: 44px;
     height: 44px;
+  }
+}
+
+@media (max-width: 719px) and (prefers-reduced-motion: reduce) {
+  .m4p-ss__list::before,
+  .m4p-ss__list::after,
+  .m4p-ss__foot {
+    transition: none;
   }
 }
