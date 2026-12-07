@@ -2,7 +2,7 @@
 <module>
 	<name>m4p_searchsuggest</name>
 	<displayName><![CDATA[Podpowiedzi wyszukiwarki]]></displayName>
-	<version><![CDATA[1.0.0]]></version>
+	<version><![CDATA[1.0.1]]></version>
 	<description><![CDATA[Pole wyszukiwania z podpowiedziami w trakcie pisania: pasujące kategorie i produkty ze zdjęciem, indeksem, ceną i ilością, popularne frazy i ostatnie wyszukiwania.]]></description>
 	<author><![CDATA[Modules4Presta]]></author>
 	<tab><![CDATA[front_office_features]]></tab>

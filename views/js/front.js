@@ -140,6 +140,11 @@
       }
     });
     window.addEventListener('resize', function () { if (self.open) { self.place(); } });
+    // The on-screen keyboard shrinks only the visual viewport; the panel ends above it.
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () { if (self.open) { self.place(); } });
+      window.visualViewport.addEventListener('scroll', function () { if (self.open) { self.place(); } });
+    }
     document.addEventListener('m4p:header-mode', function () { if (self.open) { self.place(); } });
     document.addEventListener('m4p:menu-open', function (ev) {
       if (self.open && !(ev.detail && ev.detail.source === 'search')) { self.close(); }
@@ -306,34 +311,91 @@
       return '<a class="m4p-ss__q" role="option" href="' + esc(c.url) + '" data-remember>' + self.icon('search')
         + '<span><b>' + esc(value) + '</b> ' + esc(self.label('In')) + ' ' + esc(c.name) + '</span><small>(' + c.count + ')</small></a>';
     }).join('')) : '';
-    var right = this.group(this.label('Products'), '<ul>' + data.products.map(function (p) { return self.productRow(p, folded); }).join('') + '</ul>')
-      + '<a class="m4p-ss__all" role="option" href="' + esc(data.all_url) + '" data-remember>' + esc(this.label('All', { count: data.total })) + this.icon('chevron-right') + '</a>';
-    this.show('<div class="m4p-ss__col">' + left + '</div><div class="m4p-ss__col">' + right + '</div>');
+    var right = this.group(this.label('Products'), '<ul>' + data.products.map(function (p) { return self.productRow(p, folded); }).join('') + '</ul>');
+    var all = '<a class="m4p-ss__all" role="option" href="' + esc(data.all_url) + '" data-remember>' + esc(this.label('All', { count: data.total })) + this.icon('chevron-right') + '</a>';
+    this.show('<div class="m4p-ss__col">' + left + '</div><div class="m4p-ss__col">' + right + '</div>', all);
   };
 
-  Suggest.prototype.show = function (html) {
+  /* The rows scroll in .m4p-ss__body; the footer (the link to all results) stays under them. */
+  Suggest.prototype.show = function (html, foot) {
     var uid = this.root.id;
-    this.list.innerHTML = html;
+    this.list.innerHTML = '<div class="m4p-ss__body">' + html + '</div>'
+      + (foot ? '<div class="m4p-ss__foot">' + foot + '</div>' : '');
+    this.body = this.list.firstElementChild;
+    this.watchScroll();
     this.options().forEach(function (el, i) {
       el.id = uid + '-o' + i;
       el.setAttribute('aria-selected', 'false');
     });
     this.setActive(-1);
-    this.place();
     if (!this.open) {
       this.open = true;
       this.list.hidden = false;
       this.input.setAttribute('aria-expanded', 'true');
       document.dispatchEvent(new CustomEvent('m4p:menu-open', { detail: { source: 'search' } }));
     }
+    this.place();
+    this.edges();
   };
 
+  Suggest.prototype.watchScroll = function () {
+    var self = this;
+    this.body.addEventListener('scroll', function () { self.edges(); }, { passive: true });
+    if (!window.ResizeObserver) { return; }
+    if (!this.resizeObserver) {
+      this.resizeObserver = new ResizeObserver(function () { self.edges(); });
+    }
+    this.resizeObserver.disconnect();
+    this.resizeObserver.observe(this.body);
+  };
+
+  /* On a phone the rows scroll inside the panel: a shadow shows at each edge with more rows behind it. */
+  Suggest.prototype.edges = function () {
+    var body = this.body;
+    var phone = PHONE.matches && this.open && body;
+    var hidden = phone ? Math.max(0, body.scrollHeight - body.clientHeight - body.scrollTop) : 0;
+    this.list.classList.toggle('is-shadow-top', !!phone && body.scrollTop > 0);
+    this.list.classList.toggle('is-shadow-bottom', !!phone && hidden > 1);
+  };
+
+  /* On a phone the list hangs under the form; wider, it keeps its width and moves left as far as it needs to
+     stay inside the content box of the header, with the same margin on both sides. */
   Suggest.prototype.place = function () {
     if (PHONE.matches) {
-      this.list.style.setProperty('--m4p-ss-top', Math.round(this.form.getBoundingClientRect().bottom + 4) + 'px');
-    } else {
-      this.list.style.removeProperty('--m4p-ss-top');
+      var top = Math.round(this.form.getBoundingClientRect().bottom + 4);
+      var viewport = window.visualViewport;
+      var bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      this.list.style.setProperty('--m4p-ss-top', top + 'px');
+      this.list.style.setProperty('--m4p-ss-height', Math.max(0, Math.floor(bottom - top)) + 'px');
+      this.list.style.removeProperty('--m4p-ss-shift');
+      this.list.style.removeProperty('--m4p-ss-room');
+      return;
     }
+    this.list.style.removeProperty('--m4p-ss-top');
+    this.list.style.removeProperty('--m4p-ss-height');
+    var bounds = this.bounds();
+    this.list.style.setProperty('--m4p-ss-room', Math.floor(bounds.right - bounds.left) + 'px');
+    var anchor = this.list.offsetParent || this.root;
+    var left = anchor.getBoundingClientRect().left;
+    var shift = Math.min(0, bounds.right - (left + this.list.offsetWidth));
+    this.list.style.setProperty('--m4p-ss-shift', Math.round(Math.max(shift, bounds.left - left)) + 'px');
+  };
+
+  /* The content box of the nearest padded container around the field (the header row), else the window
+     less 16 px on each side. */
+  Suggest.prototype.bounds = function () {
+    for (var el = this.root.parentElement; el && el !== document.body; el = el.parentElement) {
+      var style = window.getComputedStyle(el);
+      var padLeft = parseFloat(style.paddingLeft) || 0;
+      var padRight = parseFloat(style.paddingRight) || 0;
+      if (padLeft || padRight) {
+        var rect = el.getBoundingClientRect();
+        return { left: rect.left + padLeft, right: rect.right - padRight };
+      }
+    }
+    var edge = 16;
+
+    return { left: edge, right: document.documentElement.clientWidth - edge };
   };
 
   Suggest.prototype.close = function () {

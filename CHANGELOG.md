@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-06
+
+### Changed
+- From 720 px the suggestion list stays inside the content box of the header row (the nearest container with
+  side padding around the field, else the window less 16 px): it keeps its width up to that box and starts left of
+  the search field as far as needed, with the same margin on the left and on the right.
+- On phones (up to 719 px) the panel reaches the bottom of the visible window, also with the on-screen keyboard
+  open: the rows scroll inside it and "Show all results" stays in view at its bottom. A shadow under the field and
+  above the button shows only while there are more rows in that direction.
+
 ## [1.0.0] - 2026-11-19
 
 ### Added
