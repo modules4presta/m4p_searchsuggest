@@ -34,11 +34,15 @@ class M4pSearchsuggestFinder
     /** @var int */
     private $idUnitFeature;
 
-    public function __construct(Context $context, int $idPackFeature, int $idUnitFeature)
+    /** @var bool */
+    private $quickAdd;
+
+    public function __construct(Context $context, int $idPackFeature, int $idUnitFeature, bool $quickAdd = true)
     {
         $this->context = $context;
         $this->idPackFeature = $idPackFeature;
         $this->idUnitFeature = $idUnitFeature;
+        $this->quickAdd = $quickAdd;
     }
 
     /**
@@ -262,7 +266,7 @@ class M4pSearchsuggestFinder
                 $row['price'] = $locale->formatPrice(Tools::convertPrice($price, $currency), $currency->iso_code);
                 $row['unit'] = $unit !== '' ? $unit : (string) $product['unity'];
                 $row['min_qty'] = max(1, (int) $product['minimal_quantity']);
-                $row['can_buy'] = (bool) $product['available_for_order'] && $this->inStockOrOrderable($idProduct, $row['id_attribute']);
+                $row['can_buy'] = $this->quickAdd && (bool) $product['available_for_order'] && $this->inStockOrOrderable($idProduct, $row['id_attribute']);
             }
             $rows[] = $row;
         }

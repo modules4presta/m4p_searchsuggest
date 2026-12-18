@@ -45,7 +45,7 @@ class M4p_SearchsuggestSuggestModuleFrontController extends ModuleFrontControlle
         $query = Tools::substr($query, 0, M4p_Searchsuggest::MAX_QUERY_LENGTH);
         $finder = $this->module->newFinder();
 
-        if (Tools::strlen($query) < M4p_Searchsuggest::MIN_QUERY_LENGTH) {
+        if (Tools::strlen($query) < $this->module->count('M4P_SS_MIN_LENGTH')) {
             return [
                 'query' => '',
                 'ordered' => $this->context->customer->isLogged()
