@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-15
+
+### Changed
+- The configuration page has the layout of the other Modules4Presta modules: module state at the top (products in
+  the search index, suggested products and categories, popular phrases, ordering from the list) and the settings in
+  the tabs Search field, Suggestions and Product row, saved with the bar at the bottom of the page.
+
+### Added
+- Phrase length that opens the suggestions, 1–5 characters (default 2).
+- Switch for the quantity and "Add" button next to the price; off, the customer orders on the product page.
+
 ## [1.0.1] - 2026-12-06
 
 ### Changed

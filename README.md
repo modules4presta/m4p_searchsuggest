@@ -69,10 +69,15 @@ The module performs no core overrides and adds no database tables; its settings 
 
 ## Configuration options
 
-| Section | Fields |
+The page opens with the state of the module: products in the search index (with a link to the index settings
+when some are missing), the number of suggested products and categories, the popular phrases of the language and
+ordering from the list.
+
+| Tab | Fields |
 |---|---|
-| **Search field** | Text in the empty field, popular phrases (one per line), hint under "No results" – per language. |
-| **Suggestions** | Number of category rows (0–10), product rows (1–20), recent searches (0–10), products from recent orders (0–10); features with the packaging and the price unit. |
+| **Search field** | Text in the empty field, popular phrases (one per line, at most 12), hint under "No results" – per language. |
+| **Suggestions** | Phrase length that opens the suggestions (1–5 characters, default 2); category rows (0–10) and product rows (1–20) while typing; recent searches (0–10) and products from recent orders (0–10) in the empty field of a logged-in customer. |
+| **Product row** | Features with the packaging and the price unit; quantity and "Add" next to the price (on by default). |
 
 ## Frequently asked questions
 

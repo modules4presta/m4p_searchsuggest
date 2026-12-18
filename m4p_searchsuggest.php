@@ -20,12 +20,16 @@ use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
 
 class M4p_Searchsuggest extends Module implements WidgetInterface
 {
-    public const MIN_QUERY_LENGTH = 2;
     public const MAX_QUERY_LENGTH = 64;
     private const MAX_POPULAR = 12;
+    private const CONFIG_QUICK_ADD = 'M4P_SS_QUICK_ADD';
+    private const PAGE_ID = 'm4p-searchsuggest';
+    private const SUBMIT = 'submitM4pSearchsuggest';
+    private const CORE_MODULE = 'm4p_core';
 
-    /** Row counts: default, lowest and highest value accepted in the back office. */
+    /** Numbers: default, lowest and highest value accepted in the back office. */
     private const COUNTS = [
+        'M4P_SS_MIN_LENGTH' => [2, 1, 5],
         'M4P_SS_CATEGORY_ROWS' => [3, 0, 10],
         'M4P_SS_PRODUCT_ROWS' => [5, 1, 20],
         'M4P_SS_RECENT_ROWS' => [5, 0, 10],
@@ -45,7 +49,7 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
     {
         $this->name = 'm4p_searchsuggest';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.1';
+        $this->version = '1.1.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -70,6 +74,7 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
         foreach (self::COUNTS as $key => [$default]) {
             Configuration::updateValue($key, $default);
         }
+        Configuration::updateValue(self::CONFIG_QUICK_ADD, 1);
         foreach ($this->defaultFeatureIds() as $key => $idFeature) {
             Configuration::updateValue($key, $idFeature);
         }
@@ -82,7 +87,7 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
 
     public function uninstall(): bool
     {
-        foreach (array_merge(array_keys(self::COUNTS), self::FEATURE_KEYS, self::LANG_KEYS) as $key) {
+        foreach (array_merge(array_keys(self::COUNTS), self::FEATURE_KEYS, self::LANG_KEYS, [self::CONFIG_QUICK_ADD]) as $key) {
             Configuration::deleteByName($key);
         }
 
@@ -119,7 +124,7 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
         return $ids;
     }
 
-    /** Count setting clamped to its allowed range. */
+    /** Number setting clamped to its allowed range. */
     public function count(string $key): int
     {
         [$default, $min, $max] = self::COUNTS[$key];
@@ -149,6 +154,7 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
             $this->context,
             (int) Configuration::get('M4P_SS_FEATURE_PACK'),
             (int) Configuration::get('M4P_SS_FEATURE_UNIT'),
+            $this->quickAdd(),
         );
     }
 
@@ -156,116 +162,325 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
 
     public function getContent(): string
     {
-        $output = Tools::isSubmit('submitM4pSearchsuggest') ? $this->save() : '';
+        $alerts = [];
+        if (Tools::isSubmit(self::SUBMIT)) {
+            $error = $this->validate();
+            if ($error === '') {
+                $this->saveSettings();
+                Tools::redirectAdmin($this->adminUrl(['saved' => 1]));
+            }
+            $alerts[] = ['type' => 'danger', 'text' => $error];
+        }
+        if (Tools::getValue('saved')) {
+            $alerts[] = ['type' => 'success', 'text' => $this->trans('Settings saved.', [], 'Modules.M4psearchsuggest.Admin')];
+        }
 
-        return $output . $this->renderForm();
+        $controller = $this->context->controller;
+        $controller->addCSS($this->_path . 'views/css/m4p-admin.css?v=' . filemtime(__DIR__ . '/views/css/m4p-admin.css'), 'all');
+        $controller->addJS($this->_path . 'views/js/m4p-admin.js?v=' . filemtime(__DIR__ . '/views/js/m4p-admin.js'));
+        $this->context->smarty->assign('m4p_page', $this->adminPage($alerts));
+
+        return $this->context->smarty->fetch(__DIR__ . '/views/templates/admin/m4p-admin/page.tpl');
     }
 
-    private function save(): string
+    private function adminUrl(array $params = []): string
+    {
+        return $this->context->link->getAdminLink('AdminModules', true, [], array_merge(['configure' => $this->name], $params));
+    }
+
+    /** Error text for the first number out of its range, empty when everything is fine. */
+    private function validate(): string
     {
         foreach (self::COUNTS as $key => [, $min, $max]) {
             $value = trim((string) Tools::getValue($key));
             if (!ctype_digit($value) || (int) $value < $min || (int) $value > $max) {
-                return $this->displayError($this->trans('Enter the number of rows as a whole number from %min% to %max%.', ['%min%' => $min, '%max%' => $max], 'Modules.M4psearchsuggest.Admin'));
+                return $this->trans('Enter "%field%" as a whole number from %min% to %max%.', ['%field%' => $this->countLabel($key), '%min%' => $min, '%max%' => $max], 'Modules.M4psearchsuggest.Admin');
             }
         }
 
-        foreach (self::COUNTS as $key => $range) {
+        return '';
+    }
+
+    private function saveSettings(): void
+    {
+        foreach (array_keys(self::COUNTS) as $key) {
             Configuration::updateValue($key, (int) Tools::getValue($key));
         }
         foreach (self::FEATURE_KEYS as $key) {
             Configuration::updateValue($key, max(0, (int) Tools::getValue($key)));
         }
+        Configuration::updateValue(self::CONFIG_QUICK_ADD, (int) (bool) Tools::getValue(self::CONFIG_QUICK_ADD));
         foreach (self::LANG_KEYS as $key) {
             $values = [];
             foreach (Language::getIDs(false) as $idLang) {
-                $values[$idLang] = trim(strip_tags((string) Tools::getValue($key . '_' . $idLang)));
+                $values[(int) $idLang] = trim(strip_tags((string) Tools::getValue($key . '_' . $idLang)));
             }
             Configuration::updateValue($key, $values);
         }
-
-        return $this->displayConfirmation($this->trans('Settings saved.', [], 'Modules.M4psearchsuggest.Admin'));
     }
 
-    private function renderForm(): string
+    public function quickAdd(): bool
     {
-        $helper = new HelperForm();
-        $helper->module = $this;
-        $helper->name_controller = $this->name;
-        $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
-        $helper->submit_action = 'submitM4pSearchsuggest';
-        $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
-        $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
-        $helper->languages = $this->context->controller->getLanguages();
-        foreach (array_merge(array_keys(self::COUNTS), self::FEATURE_KEYS) as $key) {
-            $helper->fields_value[$key] = Tools::getValue($key, Configuration::get($key));
+        $value = Configuration::get(self::CONFIG_QUICK_ADD);
+
+        return $value === false || (bool) $value;
+    }
+
+    private function countLabel(string $key): string
+    {
+        switch ($key) {
+            case 'M4P_SS_MIN_LENGTH':
+                return $this->trans('Suggestions from', [], 'Modules.M4psearchsuggest.Admin');
+            case 'M4P_SS_CATEGORY_ROWS':
+                return $this->trans('Categories while typing', [], 'Modules.M4psearchsuggest.Admin');
+            case 'M4P_SS_PRODUCT_ROWS':
+                return $this->trans('Products while typing', [], 'Modules.M4psearchsuggest.Admin');
+            case 'M4P_SS_RECENT_ROWS':
+                return $this->trans('Recent searches', [], 'Modules.M4psearchsuggest.Admin');
+            default:
+                return $this->trans('Products from recent orders', [], 'Modules.M4psearchsuggest.Admin');
         }
-        foreach (self::LANG_KEYS as $key) {
-            foreach (Language::getIDs(false) as $idLang) {
-                $helper->fields_value[$key][$idLang] = Tools::getValue($key . '_' . $idLang, (string) Configuration::get($key, $idLang));
+    }
+
+    private function countField(string $key, string $unit, string $help): array
+    {
+        [, $min, $max] = self::COUNTS[$key];
+
+        return [
+            'type' => 'number', 'name' => $key, 'value' => (string) Tools::getValue($key, (string) $this->count($key)),
+            'label' => $this->countLabel($key), 'unit' => $unit, 'min' => $min, 'max' => $max, 'help' => $help,
+        ];
+    }
+
+    /** @return array<int, string> [id_lang => text] */
+    private function langValues(string $key): array
+    {
+        $values = [];
+        foreach (Language::getIDs(false) as $idLang) {
+            $values[(int) $idLang] = (string) Tools::getValue($key . '_' . $idLang, (string) Configuration::get($key, (int) $idLang));
+        }
+
+        return $values;
+    }
+
+    private function adminPage(array $alerts): array
+    {
+        $languages = [];
+        foreach (Language::getLanguages(false) as $language) {
+            $languages[] = ['id' => (int) $language['id_lang'], 'iso' => (string) $language['iso_code'], 'name' => (string) $language['name']];
+        }
+        $enabled = Module::isEnabled($this->name);
+        $repository = 'https://github.com/modules4presta/' . $this->name;
+
+        return [
+            'id' => self::PAGE_ID,
+            'action' => $this->adminUrl(),
+            'submit_name' => self::SUBMIT,
+            'lang_id' => (int) $this->context->language->id,
+            'languages' => $languages,
+            'header' => [
+                'logo' => $this->_path . 'views/img/brand/m4p-free.svg',
+                'mark' => 'SS',
+                'name' => $this->displayName,
+                'purpose' => $this->trans('A search field with suggestions of categories and products while typing.', [], 'Modules.M4psearchsuggest.Admin'),
+                'version' => $this->version,
+                'enabled' => $enabled,
+                'status' => $enabled ? $this->trans('Enabled', [], 'Modules.M4psearchsuggest.Admin') : $this->trans('Disabled', [], 'Modules.M4psearchsuggest.Admin'),
+                'update' => $this->updateState(),
+                'links' => [
+                    ['label' => $this->trans('Documentation', [], 'Modules.M4psearchsuggest.Admin'), 'url' => $repository . '#readme'],
+                    ['label' => $this->trans('Changes', [], 'Modules.M4psearchsuggest.Admin'), 'url' => $repository . '/blob/main/CHANGELOG.md'],
+                    ['label' => $this->trans('Help', [], 'Modules.M4psearchsuggest.Admin'), 'url' => $repository . '/issues'],
+                ],
+            ],
+            'tiles' => $this->stateTiles(),
+            'alerts' => $alerts,
+            'tabs' => [
+                ['id' => 'field', 'label' => $this->trans('Search field', [], 'Modules.M4psearchsuggest.Admin'), 'cards' => $this->fieldCards()],
+                ['id' => 'suggestions', 'label' => $this->trans('Suggestions', [], 'Modules.M4psearchsuggest.Admin'), 'cards' => $this->suggestionCards()],
+                ['id' => 'product', 'label' => $this->trans('Product row', [], 'Modules.M4psearchsuggest.Admin'), 'cards' => $this->productCards()],
+            ],
+            'i18n' => [
+                'state' => $this->trans('Module state', [], 'Modules.M4psearchsuggest.Admin'),
+                'tasks' => $this->trans('Settings', [], 'Modules.M4psearchsuggest.Admin'),
+                'changed' => $this->trans('Changed fields: %count%', [], 'Modules.M4psearchsuggest.Admin'),
+                'saving' => $this->trans('Saving…', [], 'Modules.M4psearchsuggest.Admin'),
+                'discard' => $this->trans('Discard changes', [], 'Modules.M4psearchsuggest.Admin'),
+                'save' => $this->trans('Save changes', [], 'Modules.M4psearchsuggest.Admin'),
+                'select_all' => $this->trans('Select all', [], 'Modules.M4psearchsuggest.Admin'),
+                'selected' => $this->trans('Selected %checked% of %total%', [], 'Modules.M4psearchsuggest.Admin'),
+                'field_language' => $this->trans('Field language', [], 'Modules.M4psearchsuggest.Admin'),
+                'filled' => $this->trans('Filled in', [], 'Modules.M4psearchsuggest.Admin'),
+                'empty' => $this->trans('Empty', [], 'Modules.M4psearchsuggest.Admin'),
+                'empty_languages' => $this->trans('Empty languages: %count%', [], 'Modules.M4psearchsuggest.Admin'),
+                'on' => $this->trans('Yes', [], 'Modules.M4psearchsuggest.Admin'),
+                'off' => $this->trans('No', [], 'Modules.M4psearchsuggest.Admin'),
+            ],
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function fieldCards(): array
+    {
+        return [
+            [
+                'title' => $this->trans('Field in the header', [], 'Modules.M4psearchsuggest.Admin'),
+                'fields' => [[
+                    'type' => 'ml_text', 'name' => 'M4P_SS_PLACEHOLDER', 'value' => $this->langValues('M4P_SS_PLACEHOLDER'),
+                    'label' => $this->trans('Text in the empty field', [], 'Modules.M4psearchsuggest.Admin'),
+                    'help' => $this->trans('Tell what can be searched for, e.g. "Name, reference or EAN".', [], 'Modules.M4psearchsuggest.Admin'),
+                ]],
+            ],
+            [
+                'title' => $this->trans('Popular phrases', [], 'Modules.M4psearchsuggest.Admin'),
+                'fields' => [[
+                    'type' => 'ml_textarea', 'name' => 'M4P_SS_POPULAR', 'value' => $this->langValues('M4P_SS_POPULAR'), 'rows' => 7,
+                    'label' => $this->trans('Phrases', [], 'Modules.M4psearchsuggest.Admin'),
+                    'help' => $this->trans('One phrase per line, at most %max%. Shown when a visitor who is not logged in clicks the empty field, and under "No results". Empty: nothing is shown there.', ['%max%' => self::MAX_POPULAR], 'Modules.M4psearchsuggest.Admin'),
+                ]],
+            ],
+            [
+                'title' => $this->trans('No results', [], 'Modules.M4psearchsuggest.Admin'),
+                'fields' => [[
+                    'type' => 'ml_text', 'name' => 'M4P_SS_NONE_HINT', 'value' => $this->langValues('M4P_SS_NONE_HINT'),
+                    'label' => $this->trans('Hint under "No results"', [], 'Modules.M4psearchsuggest.Admin'),
+                    'help' => $this->trans('E.g. "Check the spelling or enter the reference from your invoice." Empty: no hint.', [], 'Modules.M4psearchsuggest.Admin'),
+                ]],
+            ],
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function suggestionCards(): array
+    {
+        $characters = $this->trans('characters', [], 'Modules.M4psearchsuggest.Admin');
+        $rows = $this->trans('rows', [], 'Modules.M4psearchsuggest.Admin');
+
+        return [
+            [
+                'title' => $this->trans('While typing', [], 'Modules.M4psearchsuggest.Admin'),
+                'layout' => 'rows',
+                'fields' => [
+                    $this->countField('M4P_SS_MIN_LENGTH', $characters, $this->trans('Suggestions appear once the phrase has this many characters.', [], 'Modules.M4psearchsuggest.Admin')),
+                    $this->countField('M4P_SS_CATEGORY_ROWS', $rows, $this->trans('Rows "phrase in: Category (number of products)". 0: no categories.', [], 'Modules.M4psearchsuggest.Admin')),
+                    $this->countField('M4P_SS_PRODUCT_ROWS', $rows, $this->trans('The best matches; "Show all results" opens the search page with the rest.', [], 'Modules.M4psearchsuggest.Admin')),
+                ],
+            ],
+            [
+                'title' => $this->trans('Empty field of a logged-in customer', [], 'Modules.M4psearchsuggest.Admin'),
+                'layout' => 'rows',
+                'fields' => [
+                    $this->countField('M4P_SS_RECENT_ROWS', $rows, $this->trans('Phrases the customer searched for on this device. 0: not shown.', [], 'Modules.M4psearchsuggest.Admin')),
+                    $this->countField('M4P_SS_ORDERED_ROWS', $rows, $this->trans('Products from the customer\'s latest orders. 0: not shown.', [], 'Modules.M4psearchsuggest.Admin')),
+                ],
+            ],
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function productCards(): array
+    {
+        $features = [['value' => '0', 'label' => $this->trans('Do not show', [], 'Modules.M4psearchsuggest.Admin')]];
+        foreach (Feature::getFeatures((int) $this->context->language->id) as $feature) {
+            $features[] = ['value' => (string) $feature['id_feature'], 'label' => (string) $feature['name']];
+        }
+
+        return [
+            [
+                'title' => $this->trans('Details under the name', [], 'Modules.M4psearchsuggest.Admin'),
+                'fields' => [
+                    [
+                        'type' => 'select', 'name' => 'M4P_SS_FEATURE_PACK', 'value' => (string) (int) Configuration::get('M4P_SS_FEATURE_PACK'), 'options' => $features,
+                        'label' => $this->trans('Packaging from the feature', [], 'Modules.M4psearchsuggest.Admin'),
+                        'help' => $this->trans('Its value is shown after the reference, e.g. "carton 12 pcs".', [], 'Modules.M4psearchsuggest.Admin'),
+                    ],
+                    [
+                        'type' => 'select', 'name' => 'M4P_SS_FEATURE_UNIT', 'value' => (string) (int) Configuration::get('M4P_SS_FEATURE_UNIT'), 'options' => $features,
+                        'label' => $this->trans('Price unit from the feature', [], 'Modules.M4psearchsuggest.Admin'),
+                        'help' => $this->trans('Shown after the price, e.g. "/ kg". A product without this feature shows the unit from its price tab.', [], 'Modules.M4psearchsuggest.Admin'),
+                    ],
+                ],
+            ],
+            [
+                'title' => $this->trans('Ordering from the list', [], 'Modules.M4psearchsuggest.Admin'),
+                'layout' => 'rows',
+                'fields' => [[
+                    'type' => 'switch', 'name' => self::CONFIG_QUICK_ADD, 'value' => $this->quickAdd(),
+                    'label' => $this->trans('Quantity and "Add" button', [], 'Modules.M4psearchsuggest.Admin'),
+                    'help' => $this->trans('Shown next to the price of a product that can be ordered. Off: the customer opens the product page to order.', [], 'Modules.M4psearchsuggest.Admin'),
+                ]],
+            ],
+        ];
+    }
+
+    /**
+     * Update line of the header from m4p_core's update check; null hides it when m4p_core is not there.
+     *
+     * @return array{type: string, label: string, url: string}|null
+     */
+    private function updateState(): ?array
+    {
+        if (!Module::isEnabled(self::CORE_MODULE)) {
+            return null;
+        }
+        Module::getInstanceByName(self::CORE_MODULE);
+        if (!class_exists('M4pCoreUpdates')) {
+            return null;
+        }
+        foreach (M4pCoreUpdates::components() as $row) {
+            if ($row['theme'] || $row['name'] !== $this->name) {
+                continue;
+            }
+            if ($row['state'] === M4pCoreUpdates::STATE_UPDATE) {
+                return ['type' => 'info', 'label' => $this->trans('Version %version% available', ['%version%' => $row['available']], 'Modules.M4psearchsuggest.Admin'), 'url' => (string) $row['url']];
+            }
+            if ($row['state'] === M4pCoreUpdates::STATE_CURRENT) {
+                return ['type' => 'success', 'label' => $this->trans('Up to date', [], 'Modules.M4psearchsuggest.Admin'), 'url' => ''];
             }
         }
 
-        $features = [['id' => 0, 'name' => $this->trans('Do not show', [], 'Modules.M4psearchsuggest.Admin')]];
-        foreach (Feature::getFeatures((int) $this->context->language->id) as $feature) {
-            $features[] = ['id' => (int) $feature['id_feature'], 'name' => $feature['name']];
-        }
-        $save = ['title' => $this->trans('Save', [], 'Modules.M4psearchsuggest.Admin')];
-        $rows = function (string $key, string $label, string $desc): array {
-            [, $min, $max] = self::COUNTS[$key];
+        return ['type' => 'neutral', 'label' => $this->trans('Updates: not checked', [], 'Modules.M4psearchsuggest.Admin'), 'url' => ''];
+    }
 
-            return [
-                'type' => 'text', 'name' => $key, 'class' => 'fixed-width-sm', 'label' => $label,
-                'desc' => $desc . ' ' . $this->trans('From %min% to %max%.', ['%min%' => $min, '%max%' => $max], 'Modules.M4psearchsuggest.Admin'),
-            ];
-        };
+    /** @return array<int, array<string, mixed>> */
+    private function stateTiles(): array
+    {
+        $idShop = (int) $this->context->shop->id;
+        $active = (int) Db::getInstance()->getValue('SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'product_shop` WHERE `active` = 1 AND `id_shop` = ' . $idShop);
+        $indexed = (int) Db::getInstance()->getValue('SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'product_shop` WHERE `active` = 1 AND `indexed` = 1 AND `id_shop` = ' . $idShop);
+        $missing = $active - $indexed;
+        $popular = count($this->popularPhrases((int) $this->context->language->id));
+        $info = $this->trans('Information', [], 'Modules.M4psearchsuggest.Admin');
 
-        return $helper->generateForm([
-            ['form' => [
-                'legend' => ['title' => $this->trans('Search field', [], 'Modules.M4psearchsuggest.Admin'), 'icon' => 'icon-search'],
-                'input' => [
-                    [
-                        'type' => 'text', 'name' => 'M4P_SS_PLACEHOLDER', 'lang' => true,
-                        'label' => $this->trans('Text in the empty field', [], 'Modules.M4psearchsuggest.Admin'),
-                        'desc' => $this->trans('E.g. "Name, reference or EAN, e.g. mozzarella, NB-4024".', [], 'Modules.M4psearchsuggest.Admin'),
-                    ],
-                    [
-                        'type' => 'textarea', 'name' => 'M4P_SS_POPULAR', 'lang' => true, 'rows' => 7,
-                        'label' => $this->trans('Popular phrases', [], 'Modules.M4psearchsuggest.Admin'),
-                        'desc' => $this->trans('One phrase per line, at most %max%. Shown to visitors who are not logged in when they click the empty field, and under "No results".', ['%max%' => self::MAX_POPULAR], 'Modules.M4psearchsuggest.Admin'),
-                    ],
-                    [
-                        'type' => 'text', 'name' => 'M4P_SS_NONE_HINT', 'lang' => true,
-                        'label' => $this->trans('Hint under "No results"', [], 'Modules.M4psearchsuggest.Admin'),
-                        'desc' => $this->trans('E.g. "Check the spelling or enter the reference from your invoice, e.g. NB-4024." Leave empty to hide it.', [], 'Modules.M4psearchsuggest.Admin'),
-                    ],
-                ],
-                'submit' => $save,
-            ]],
-            ['form' => [
-                'legend' => ['title' => $this->trans('Suggestions', [], 'Modules.M4psearchsuggest.Admin'), 'icon' => 'icon-list'],
-                'input' => [
-                    $rows('M4P_SS_CATEGORY_ROWS', $this->trans('Categories while typing', [], 'Modules.M4psearchsuggest.Admin'), $this->trans('Rows "phrase in: Category (number of products)". 0 hides the column.', [], 'Modules.M4psearchsuggest.Admin')),
-                    $rows('M4P_SS_PRODUCT_ROWS', $this->trans('Products while typing', [], 'Modules.M4psearchsuggest.Admin'), $this->trans('The best matches; "Show all results" opens the search page with the rest.', [], 'Modules.M4psearchsuggest.Admin')),
-                    $rows('M4P_SS_RECENT_ROWS', $this->trans('Recent searches', [], 'Modules.M4psearchsuggest.Admin'), $this->trans('Phrases a logged-in customer searched for on this device. 0 hides them.', [], 'Modules.M4psearchsuggest.Admin')),
-                    $rows('M4P_SS_ORDERED_ROWS', $this->trans('Products from recent orders', [], 'Modules.M4psearchsuggest.Admin'), $this->trans('Shown to a logged-in customer in the empty field. 0 hides them.', [], 'Modules.M4psearchsuggest.Admin')),
-                    [
-                        'type' => 'select', 'name' => 'M4P_SS_FEATURE_PACK',
-                        'label' => $this->trans('Packaging from the feature', [], 'Modules.M4psearchsuggest.Admin'),
-                        'desc' => $this->trans('Its value is shown after the reference, e.g. "carton 12 pcs".', [], 'Modules.M4psearchsuggest.Admin'),
-                        'options' => ['query' => $features, 'id' => 'id', 'name' => 'name'],
-                    ],
-                    [
-                        'type' => 'select', 'name' => 'M4P_SS_FEATURE_UNIT',
-                        'label' => $this->trans('Price unit from the feature', [], 'Modules.M4psearchsuggest.Admin'),
-                        'desc' => $this->trans('Shown after the price, e.g. "/ kg". Without a value the unit from the product\'s price tab is used.', [], 'Modules.M4psearchsuggest.Admin'),
-                        'options' => ['query' => $features, 'id' => 'id', 'name' => 'name'],
-                    ],
-                ],
-                'submit' => $save,
-            ]],
-        ]);
+        return [
+            [
+                'label' => $this->trans('Search index', [], 'Modules.M4psearchsuggest.Admin'),
+                'value' => $indexed,
+                'suffix' => $this->trans('of %total%', ['%total%' => $active], 'Modules.M4psearchsuggest.Admin'),
+                'note' => $missing > 0 ? $this->trans('Add the missing products to the index', [], 'Modules.M4psearchsuggest.Admin') : '',
+                'url' => $missing > 0 ? $this->context->link->getAdminLink('AdminSearchConf') : '',
+                'state' => $missing > 0 ? 'warning' : 'ok',
+                'state_label' => $missing > 0 ? $this->trans('Products outside the index are not suggested', [], 'Modules.M4psearchsuggest.Admin') : $this->trans('Fine', [], 'Modules.M4psearchsuggest.Admin'),
+            ],
+            [
+                'label' => $this->trans('Products while typing', [], 'Modules.M4psearchsuggest.Admin'),
+                'value' => $this->count('M4P_SS_PRODUCT_ROWS'),
+                'note' => $this->trans('Categories: %amount%', ['%amount%' => $this->count('M4P_SS_CATEGORY_ROWS')], 'Modules.M4psearchsuggest.Admin'),
+                'state' => 'ok', 'state_label' => $info,
+            ],
+            [
+                'label' => $this->trans('Popular phrases', [], 'Modules.M4psearchsuggest.Admin'),
+                'value' => $popular,
+                'suffix' => $this->trans('of %total%', ['%total%' => self::MAX_POPULAR], 'Modules.M4psearchsuggest.Admin'),
+                'note' => $popular ? '' : $this->trans('Visitors see nothing in the empty field', [], 'Modules.M4psearchsuggest.Admin'),
+                'state' => $popular ? 'ok' : 'empty', 'state_label' => $info,
+            ],
+            [
+                'label' => $this->trans('Ordering from the list', [], 'Modules.M4psearchsuggest.Admin'),
+                'value' => $this->quickAdd() ? $this->trans('On', [], 'Modules.M4psearchsuggest.Admin') : $this->trans('Off', [], 'Modules.M4psearchsuggest.Admin'),
+                'state' => $this->quickAdd() ? 'ok' : 'empty', 'state_label' => $info,
+            ],
+        ];
     }
 
     // ---- Front office ------------------------------------------------------------------------
@@ -310,7 +525,7 @@ class M4p_Searchsuggest extends Module implements WidgetInterface
             'none_hint' => (string) Configuration::get('M4P_SS_NONE_HINT', $idLang),
             'recent_rows' => $this->count('M4P_SS_RECENT_ROWS'),
             'ordered_rows' => $this->count('M4P_SS_ORDERED_ROWS'),
-            'min_length' => self::MIN_QUERY_LENGTH,
+            'min_length' => $this->count('M4P_SS_MIN_LENGTH'),
             'max_length' => self::MAX_QUERY_LENGTH,
             'theme_icons' => $this->context->smarty->templateExists('_partials/icon.tpl'),
         ]];
